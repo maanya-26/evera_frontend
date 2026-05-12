@@ -97,6 +97,92 @@ export default function HomeScreen() {
           </Text>
         </View>
 
+        {/* GREEN SCORE */}
+<View
+  style={{
+    backgroundColor: "#fff",
+    margin: 15,
+    borderRadius: 20,
+    padding: 20,
+    alignItems: "center",
+    elevation: 3,
+  }}
+>
+  <Text
+    style={{
+      fontSize: 22,
+      fontWeight: "700",
+      color: "#111827",
+    }}
+  >
+    Green Score
+  </Text>
+
+  <View
+    style={{
+      marginTop: 20,
+      width: 180,
+      height: 180,
+      borderRadius: 90,
+      borderWidth: 10,
+      borderColor: score > 40 ? "#16A34A" : "#EF4444",
+      justifyContent: "center",
+      alignItems: "center",
+    }}
+  >
+    <Text
+      style={{
+        fontSize: 42,
+        fontWeight: "bold",
+        color: score > 40 ? "#16A34A" : "#EF4444",
+      }}
+    >
+      {score.toFixed(1)}
+    </Text>
+
+    <Text style={{ color: "gray", fontSize: 18 }}>
+      /100
+    </Text>
+  </View>
+
+  <Text
+    style={{
+      marginTop: 15,
+      fontWeight: "700",
+      fontSize: 18,
+      color: score > 40 ? "#16A34A" : "#EF4444",
+    }}
+  >
+    {score > 75
+      ? "Excellent"
+      : score > 40
+      ? "Good"
+      : "Needs Improvement"}
+  </Text>
+
+  <View style={{ marginTop: 10 }}>
+    <Text
+      style={{
+        color: "#EF4444",
+        textAlign: "center",
+        fontSize: 16,
+      }}
+    >
+      Total: {totalEmission.toFixed(2)} kg CO₂
+    </Text>
+
+    <Text
+      style={{
+        color: "#16A34A",
+        textAlign: "center",
+        fontSize: 16,
+      }}
+    >
+      Offset: {totalOffset.toFixed(2)} kg CO₂
+    </Text>
+  </View>
+</View>
+
         {/* STATS */}
         <View
           style={{

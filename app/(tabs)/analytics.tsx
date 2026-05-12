@@ -12,6 +12,7 @@ import { useApp } from "../AppContext";
 export default function AnalyticsScreen() {
   // ⭐ UPDATED: added addEmission
   const { totalEmission, setTotalEmission, addEmission } = useApp();
+  const totalOffset = 0;
 
   const [mode, setMode] = useState<"Road" | "Rail" | "Air" | "Sea">("Road");
   const [weight, setWeight] = useState("");
@@ -46,9 +47,6 @@ export default function AnalyticsScreen() {
 
     // ⭐ RECORD LOGIC (UPDATED)
     if (isRecording) {
-      setTotalEmission((prev) => prev + emission);
-
-      // ⭐ ADD TO HISTORY
       addEmission({
         type: mode,
         value: emission,

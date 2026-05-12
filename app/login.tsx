@@ -1,8 +1,14 @@
 import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import * as SecureStore from "expo-secure-store"; // ✅ added
+import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 // ✅ Google Auth
 import * as Google from "expo-auth-session/providers/google";
@@ -14,7 +20,7 @@ export default function LoginScreen() {
   const router = useRouter();
 
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState(""); // ✅ added
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   // ✅ Google Auth setup
@@ -30,29 +36,46 @@ export default function LoginScreen() {
     }
   }, [response]);
 
-  // ✅ LOGIN FUNCTION (main fix)
+  // ✅ LOGIN FUNCTION FIXED
   const handleLogin = async () => {
-    const storedUser = await SecureStore.getItemAsync("user");
+    let storedUser;
 
-    if (!storedUser) {
-      setError("No account found. Please sign up first.");
-      return;
+    try {
+      if (Platform.OS === "web") {
+        storedUser = localStorage.getItem("user");
+      } else {
+        storedUser = await SecureStore.getItemAsync("user");
+      }
+
+      if (!storedUser) {
+        setError("No account found. Please sign up first.");
+        return;
+      }
+
+      const user = JSON.parse(storedUser);
+
+      if (email !== user.email || password !== user.password) {
+        setError("Invalid email or password");
+        return;
+      }
+
+      setError("");
+      router.replace("/(tabs)/home");
+    } catch (err) {
+      console.log(err);
+      setError("Something went wrong");
     }
-
-    const user = JSON.parse(storedUser);
-
-    if (email !== user.email || password !== user.password) {
-      setError("Invalid email or password");
-      return;
-    }
-
-    setError("");
-    router.replace("/(tabs)/home");
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#E9ECEF", padding: 20, justifyContent: "center" }}>
-      
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: "#E9ECEF",
+        padding: 20,
+        justifyContent: "center",
+      }}
+    >
       {/* Logo */}
       <View style={{ alignItems: "center", marginBottom: 30 }}>
         <View
@@ -69,9 +92,16 @@ export default function LoginScreen() {
           <Ionicons name="leaf-outline" size={32} color="white" />
         </View>
 
-        <Text style={{ fontSize: 28, fontWeight: "bold", color: "#1F2937" }}>
+        <Text
+          style={{
+            fontSize: 28,
+            fontWeight: "bold",
+            color: "#1F2937",
+          }}
+        >
           Evera
         </Text>
+
         <Text style={{ color: "#6B7280", marginTop: 5 }}>
           Your journey to zero starts here.
         </Text>
@@ -108,7 +138,12 @@ export default function LoginScreen() {
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#20B486", fontWeight: "600" }}>
+          <Text
+            style={{
+              color: "#20B486",
+              fontWeight: "600",
+            }}
+          >
             Sign Up
           </Text>
         </TouchableOpacity>
@@ -124,9 +159,11 @@ export default function LoginScreen() {
           borderRadius: 12,
           padding: 12,
           marginBottom: 5,
+          backgroundColor: "white",
         }}
       >
         <Ionicons name="mail-outline" size={20} color="#6B7280" />
+
         <TextInput
           placeholder="hello@gmail.com"
           value={email}
@@ -137,9 +174,7 @@ export default function LoginScreen() {
 
       {/* Error */}
       {error ? (
-        <Text style={{ color: "red", marginBottom: 10 }}>
-          {error}
-        </Text>
+        <Text style={{ color: "red", marginBottom: 10 }}>{error}</Text>
       ) : null}
 
       {/* Password */}
@@ -147,21 +182,28 @@ export default function LoginScreen() {
         style={{
           flexDirection: "row",
           alignItems: "center",
-          backgroundColor: "#D1D5DB",
+          backgroundColor: "white",
+          borderWidth: 1,
+          borderColor: "#D1D5DB",
           borderRadius: 12,
           padding: 12,
           marginBottom: 10,
         }}
       >
-        <Ionicons name="lock-closed-outline" size={20} color="#6B7280" />
+        
         <TextInput
           placeholder="Password"
           secureTextEntry
-          value={password} // ✅ added
-          onChangeText={setPassword} // ✅ added
+          value={password}
+          onChangeText={setPassword}
           style={{ marginLeft: 10, flex: 1 }}
         />
-        <Ionicons name="eye-off-outline" size={20} color="#6B7280" />
+
+        <Ionicons
+          name="eye-off-outline"
+          size={20}
+          color="#6B7280"
+        />
       </View>
 
       {/* Forgot Password */}
@@ -177,7 +219,7 @@ export default function LoginScreen() {
 
       {/* Sign In Button */}
       <TouchableOpacity
-        onPress={handleLogin} // ✅ updated
+        onPress={handleLogin}
         style={{
           backgroundColor: "#20B486",
           padding: 15,
@@ -186,19 +228,35 @@ export default function LoginScreen() {
           marginBottom: 20,
         }}
       >
-        <Text style={{ color: "white", fontWeight: "bold", fontSize: 16 }}>
+        <Text
+          style={{
+            color: "white",
+            fontWeight: "bold",
+            fontSize: 16,
+          }}
+        >
           Sign In →
         </Text>
       </TouchableOpacity>
 
       {/* Divider */}
-      <Text style={{ textAlign: "center", color: "#6B7280", marginBottom: 15 }}>
+      <Text
+        style={{
+          textAlign: "center",
+          color: "#6B7280",
+          marginBottom: 15,
+        }}
+      >
         Or continue with
       </Text>
 
       {/* Social Buttons */}
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+        }}
+      >
         {/* Google */}
         <TouchableOpacity
           disabled={!request}
@@ -213,6 +271,7 @@ export default function LoginScreen() {
             justifyContent: "center",
             alignItems: "center",
             marginRight: 10,
+            backgroundColor: "white",
           }}
         >
           <AntDesign name="google" size={18} />
@@ -230,12 +289,12 @@ export default function LoginScreen() {
             borderRadius: 12,
             justifyContent: "center",
             alignItems: "center",
+            backgroundColor: "white",
           }}
         >
           <Ionicons name="logo-apple" size={18} />
           <Text style={{ marginLeft: 8 }}>Apple</Text>
         </TouchableOpacity>
-
       </View>
     </View>
   );
